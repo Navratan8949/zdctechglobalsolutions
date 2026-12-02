@@ -12,7 +12,7 @@ import {
 } from "@/data/clients";
 import { resolveImageUrl } from "@/lib/utils";
 import { getIcon } from "@/lib/icons";
-import { CheckCircle2, Lock, ArrowRight, Star, Shield, Users, Award } from "lucide-react";
+import { CheckCircle2, Lock, ArrowRight, Star, Shield, Users, Award, ZoomIn, X } from "lucide-react";
 
 const fallbackHeroImage =
   "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80";
@@ -26,6 +26,16 @@ export function ClientsContent({
     initialContent || fallbackClientsPageContent
   );
   const [imageError, setImageError] = useState(false);
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isImageModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsImageModalOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isImageModalOpen]);
 
   useEffect(() => {
     if (initialContent) {
@@ -135,16 +145,28 @@ export function ClientsContent({
             {/* Right Visual Showcase Card (5 Cols) */}
             <div className="lg:col-span-5 relative">
               <div className="relative mx-auto max-w-md lg:max-w-none">
-                {/* Image Frame */}
-                <div className="overflow-hidden rounded-3xl border-4 border-white shadow-2xl bg-slate-900 aspect-[4/3] relative">
+                {/* Image Frame (Click to view full image) */}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setIsImageModalOpen(true)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setIsImageModalOpen(true);
+                    }
+                  }}
+                  aria-label="View full image"
+                  className="group cursor-pointer overflow-hidden rounded-3xl border-4 border-white shadow-2xl bg-slate-900 aspect-[4/3] relative"
+                >
                   <img
                     key={displayHeroImage}
                     src={displayHeroImage}
                     alt={hero.title || "Client partnership showcase"}
                     onError={() => setImageError(true)}
-                    className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 transition-opacity group-hover:from-black/70" />
 
                   {/* Top Floating Rating Chip */}
                   {hero.ratingText && (
@@ -153,6 +175,12 @@ export function ClientsContent({
                       <span>{hero.ratingText}</span>
                     </div>
                   )}
+
+                  {/* Click to View Full Image Pill */}
+                  <div className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-slate-950/80 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-md border border-white/20 shadow-md transition-all group-hover:bg-[#0ea5e9] group-hover:border-[#0ea5e9]">
+                    <ZoomIn className="h-3.5 w-3.5" />
+                    <span>View Full Image</span>
+                  </div>
                 </div>
 
                 {/* Bottom Floating Metric Badge */}
@@ -364,6 +392,34 @@ export function ClientsContent({
           </div>
         </div>
       </section>
+
+      {/* Full Image Lightbox Modal */}
+      {isImageModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-md p-4 sm:p-8"
+          onClick={() => setIsImageModalOpen(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setIsImageModalOpen(false)}
+            aria-label="Close full image"
+            className="absolute top-4 right-4 sm:top-6 sm:right-6 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 border border-white/20 transition-colors cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+
+          <div
+            className="relative max-h-[90vh] max-w-[94vw] flex items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={displayHeroImage}
+              alt={hero.title || "Client partnership showcase"}
+              className="max-h-[88vh] max-w-full w-auto h-auto rounded-2xl object-contain shadow-2xl border border-white/10"
+            />
+          </div>
+        </div>
+      )}
     </>
   );
 }
