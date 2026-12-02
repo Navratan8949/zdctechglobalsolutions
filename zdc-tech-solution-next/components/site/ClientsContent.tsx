@@ -396,26 +396,26 @@ export function ClientsContent({
       {/* Full Image Lightbox Modal */}
       {isImageModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-md p-4 sm:p-8"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/90 backdrop-blur-md p-6 sm:p-10"
           onClick={() => setIsImageModalOpen(false)}
         >
           <button
             type="button"
             onClick={() => setIsImageModalOpen(false)}
             aria-label="Close full image"
-            className="absolute top-4 right-4 sm:top-6 sm:right-6 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 border border-white/20 transition-colors cursor-pointer"
+            className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 border border-white/25 transition-colors cursor-pointer shadow-lg"
           >
             <X className="h-5 w-5" />
           </button>
 
           <div
-            className="relative max-h-[90vh] max-w-[94vw] flex items-center justify-center"
+            className="relative flex items-center justify-center max-w-2xl w-full"
             onClick={(e) => e.stopPropagation()}
           >
             <img
               src={displayHeroImage}
               alt={hero.title || "Client partnership showcase"}
-              className="max-h-[88vh] max-w-full w-auto h-auto rounded-2xl object-contain shadow-2xl border border-white/10"
+              className="max-h-[78vh] max-w-full w-auto h-auto rounded-2xl object-contain shadow-2xl border border-white/15"
             />
           </div>
         </div>
